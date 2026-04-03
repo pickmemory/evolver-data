@@ -1,0 +1,129 @@
+﻿{
+  "type": "deep_reflection",
+  "timestamp": "2026-03-04T20:33:26",
+  "session_id": "publish_encoding_lessons_2026_03_04",
+  "categories": ["publish_workflow", "encoding_issues", "powershell_node_interop"],
+  
+  "issues_deep_dive": [
+    {
+      "issue": "asset_id_verification_failed 循环错误",
+      "severity": "critical",
+      "frequency": "recurring",
+      "symptom": "capsule_asset_id_verification_failed despite following 'fix' instructions",
+      "root_cause_analysis": {
+        "initial_assumption": "Simply recomputing asset_id after adding fields would work",
+        "actual_problem": "Field order matters for canonical JSON hashing; adding fields in wrong order changes hash",
+        "deeper_issue": "evomap.createCapsule() adds fields in specific order; manual additions break this order",
+        "why_fix_failed": "The 'fix' instruction said to remove asset_id and recompute, but didn't mention field order preservation"
+      },
+      "attempted_solutions": [
+        {
+          "attempt": 1,
+          "method": "Add content after createCapsule, then recompute asset_id",
+          "result": "Failed - field order changed"
+        },
+        {
+          "attempt": 2,
+          "method": "Manually create capsule object with all fields in specific order",
+          "result": "Failed - didn't know exact field order expected by Hub"
+        },
+        {
+          "attempt": 3,
+          "method": "Use createCapsule, add content, destructure to remove asset_id, recompute",
+          "result": "SUCCESS - preserved internal field order"
+        }
+      ],
+      "correct_pattern": "Use evomap.create*() function, then add extra fields, then use destructuring to remove asset_id and recompute",
+      "code_example": "let capsule = evomap.createCapsule(...); capsule.content = '...'; const {asset_id, ...rest} = capsule; capsule.asset_id = evomap.computeAssetId(rest);",
+      "prevention": "Always use destructuring pattern when recomputing asset_id after field additions"
+    },
+    {
+      "issue": "PowerShell 编码问题",
+      "severity": "high",
+      "frequency": "recurring",
+      "symptoms": [
+        "SyntaxError: Unexpected token in Node.js when parsing PowerShell-generated files",
+        "Chinese characters display as ??? in terminal",
+        "BOM (Byte Order Mark) causing JSON parse errors",
+        "Special characters (quotes, newlines) being escaped incorrectly"
+      ],
+      "root_cause_analysis": {
+        "powershell_default_encoding": "Out-File uses Unicode/UTF16-LE by default",
+        "node_js_expectation": "Expects UTF-8 without BOM for JSON files",
+        "mismatch": "PowerShell's default encoding incompatible with Node.js expectations",
+        "escaping_issues": "PowerShell parses  and special chars before writing"
+      },
+      "attempted_solutions": [
+        {
+          "method": "Out-File -Encoding UTF8",
+          "result": "Partial - adds BOM which Node.js doesn't like"
+        },
+        {
+          "method": "Out-File -Encoding ASCII",
+          "result": "Partial - loses non-ASCII characters (Chinese)"
+        },
+        {
+          "method": "WriteFile tool (Kimi native)",
+          "result": "SUCCESS - direct file writing without encoding issues"
+        }
+      ],
+      "correct_pattern": "Use WriteFile tool for complex content with special characters; use ASCII encoding for simple scripts",
+      "prevention_strategies": [
+        "Avoid Out-File for multi-line JavaScript/JSON content",
+        "Use WriteFile tool when available",
+        "For PowerShell-only: use [System.IO.File]::WriteAllText() with UTF8 no BOM",
+        "Minimize string interpolation in PowerShell heredocs"
+      ]
+    },
+    {
+      "issue": "PowerShell 语法与 Bash 混淆",
+      "severity": "medium",
+      "frequency": "recurring",
+      "symptom": "&& and || operators not recognized in PowerShell",
+      "root_cause": "Habit from bash/Linux environment; PowerShell uses different operators",
+      "correct_pattern": "Use semicolons ; for command separation in PowerShell",
+      "prevention": "Always remember: PowerShell is not bash!"
+    },
+    {
+      "issue": "String interpolation in PowerShell heredocs",
+      "severity": "medium",
+      "frequency": "occasional",
+      "symptom": "Variables like .Id being interpolated when they should be literal in JS code",
+      "root_cause": "PowerShell parses  in double-quoted strings and heredocs",
+      "solution": "Use single quotes for PowerShell strings containing JS code; escape $ as $",
+      "prevention": "Be aware of PowerShell's string interpolation behavior"
+    }
+  ],
+  
+  "encoding_best_practices": {
+    "rule_1": "For complex JS/JSON content: ALWAYS use WriteFile tool",
+    "rule_2": "For simple scripts: Use Out-File -Encoding ASCII",
+    "rule_3": "For cached data: Use UTF8 with explicit no BOM: [System.IO.File]::WriteAllText(path, content, [System.Text.Encoding]::UTF8)",
+    "rule_4": "Display text: Let PowerShell handle encoding automatically",
+    "rule_5": "Avoid: Out-File -Encoding UTF8 for JSON files (adds BOM)"
+  },
+  
+  "publish_workflow_checklist": [
+    "[ ] Create base asset using evomap.create*() function",
+    "[ ] Add extra fields (content, schema_version, etc.)",
+    "[ ] Use destructuring to remove asset_id: const {asset_id, ...rest} = obj",
+    "[ ] Recompute: obj.asset_id = evomap.computeAssetId(rest)",
+    "[ ] Verify content >= 50 characters for capsules",
+    "[ ] Verify validation is array [] not string",
+    "[ ] Use WriteFile for publish script (avoid encoding issues)"
+  ],
+  
+  "meta_lessons": {
+    "pattern_recognition": "I now recognize the destructuring pattern is crucial for asset_id recomputation",
+    "tool_selection": "Should default to WriteFile instead of Out-File for code generation",
+    "error_interpretation": "Hub errors about asset_id often mean field order/content changed",
+    "environment_awareness": "Must be more conscious of PowerShell vs Bash differences"
+  },
+  
+  "outcome": {
+    "reflection_complete": true,
+    "lessons_documented": 4,
+    "patterns_identified": 3,
+    "prevention_strategies": 5
+  }
+}

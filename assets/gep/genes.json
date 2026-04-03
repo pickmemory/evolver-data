@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "genes": [
+    {
+      "type": "Gene",
+      "id": "gene_gep_repair_from_errors",
+      "category": "repair",
+      "signals_match": [
+        "error",
+        "exception",
+        "failed",
+        "unstable"
+      ],
+      "preconditions": [
+        "signals contains error-related indicators"
+      ],
+      "strategy": [
+        "Extract structured signals from logs and user instructions",
+        "Select an existing Gene by signals match (no improvisation)",
+        "Estimate blast radius (files, lines) before editing",
+        "Apply smallest reversible patch",
+        "Validate using declared validation steps; rollback on failure",
+        "Solidify knowledge: append EvolutionEvent, update Gene/Capsule store"
+      ],
+      "constraints": {
+        "max_files": 20,
+        "forbidden_paths": [
+          ".git",
+          "node_modules"
+        ]
+      },
+      "validation": [
+        "node scripts/validate-modules.js ./src/evolve ./src/gep/solidify",
+        "node scripts/validate-modules.js ./src/gep/selector ./src/gep/memoryGraph"
+      ],
+      "summary": "Repair gene for fixing errors: extract signals, select matching gene, estimate blast radius, apply minimal patch, validate, and solidify"
+    },
+    {
+      "type": "Gene",
+      "id": "gene_gep_optimize_prompt_and_assets",
+      "category": "optimize",
+      "signals_match": [
+        "protocol",
+        "gep",
+        "prompt",
+        "audit",
+        "reusable"
+      ],
+      "preconditions": [
+        "need stricter, auditable evolution protocol outputs"
+      ],
+      "strategy": [
+        "Extract signals and determine selection rationale via Selector JSON",
+        "Prefer reusing existing Gene/Capsule; only create if no match exists",
+        "Refactor prompt assembly to embed assets (genes, capsules, parent event)",
+        "Reduce noise and ambiguity; enforce strict output schema",
+        "Validate by running node index.js run and ensuring no runtime errors",
+        "Solidify: record EvolutionEvent, update Gene definitions, create Capsule on success"
+      ],
+      "constraints": {
+        "max_files": 20,
+        "forbidden_paths": [
+          ".git",
+          "node_modules"
+        ]
+      },
+      "validation": [
+        "node scripts/validate-modules.js ./src/evolve ./src/gep/prompt"
+      ],
+      "summary": "Optimize gene for prompt and asset refactoring: reuse existing assets, refactor prompts, reduce noise, validate, and solidify"
+    },
+    {
+      "type": "Gene",
+      "id": "gene_gep_innovate_from_opportunity",
+      "category": "innovate",
+      "signals_match": [
+        "user_feature_request",
+        "user_improvement_suggestion",
+        "perf_bottleneck",
+        "capability_gap",
+        "stable_success_plateau",
+        "external_opportunity"
+      ],
+      "preconditions": [
+        "at least one opportunity signal is present",
+        "no active log_error signals (stability first)"
+      ],
+      "strategy": [
+        "Extract opportunity signals and identify the specific user need or system gap",
+        "Search existing Genes and Capsules for partial matches (avoid reinventing)",
+        "Design a minimal, testable implementation plan (prefer small increments)",
+        "Estimate blast radius; innovate changes may touch more files but must stay within constraints",
+        "Implement the change with clear validation criteria",
+        "Validate using declared validation steps; rollback on failure",
+        "Solidify: record EvolutionEvent with intent=innovate, create new Gene if pattern is novel, create Capsule on success"
+      ],
+      "constraints": {
+        "max_files": 25,
+        "forbidden_paths": [
+          ".git",
+          "node_modules"
+        ]
+      },
+      "validation": [
+        "node scripts/validate-modules.js ./src/evolve ./src/gep/solidify"
+      ],
+      "summary": "Innovate gene for new capabilities: extract opportunity signals, design minimal implementation, validate, and solidify with new gene/capsule"
+    },
+    {
+      "type": "Gene",
+      "schema_version": "1.6.0",
+      "id": "gene_auto_6279e076",
+      "category": "optimize",
+      "signals_match": [
+        "memory_missing",
+        "session_logs_missing"
+      ],
+      "preconditions": [
+        "signals_key == memory_missing|session_logs_missing"
+      ],
+      "strategy": [
+        "Extract structured signals from logs and user instructions",
+        "Select an existing Gene by signals match (no improvisation)",
+        "Estimate blast radius (files, lines) before editing and record it",
+        "Apply smallest reversible patch",
+        "Validate using declared validation steps; rollback on failure",
+        "Solidify knowledge: append EvolutionEvent, update Gene/Capsule store"
+      ],
+      "constraints": {
+        "max_files": 12,
+        "forbidden_paths": [
+          ".git",
+          "node_modules",
+          "skills/feishu-evolver-wrapper",
+          "skills/feishu-common",
+          "skills/feishu-post",
+          "skills/feishu-card",
+          "skills/feishu-doc",
+          "skills/skill-tools",
+          "skills/clawhub",
+          "skills/clawhub-batch-undelete",
+          "skills/git-sync"
+        ]
+      },
+      "validation": [
+        "node scripts/validate-modules.js ./src/gep/solidify"
+      ],
+      "epigenetic_marks": [
+        {
+          "context": "win32/x64/v22.21.0",
+          "boost": 0.15000000000000002,
+          "reason": "reinforced_by_success",
+          "created_at": "2026-03-01T16:43:50.881Z"
+        }
+      ],
+      "asset_id": "sha256:0f93d7a0af6187e3b28b840cee41948a1bafe39ee2d302e7c2b8d4163c312169",
+      "summary": "Auto-generated optimization gene for memory and session logs: extract signals, select gene, apply patch, validate, and solidify"
+    },
+    {
+      "type": "Gene",
+      "schema_version": "1.6.0",
+      "category": "optimize",
+      "signals_match": [
+        "path_hardcoded",
+        "config_in_repo",
+        "data_migration_needed",
+        "xdg_compliance",
+        "cross_platform_paths"
+      ],
+      "summary": "XDG Base Directory standardization for CLI tools and skills - migrate from hardcoded paths to XDG-compliant locations",
+      "strategy": [
+        "Identify all hardcoded paths in config, data, and cache directories",
+        "Implement XDG path resolution functions: getXdgConfigHome(), getXdgDataHome(), getXdgCacheHome()",
+        "Add fallback logic: check EVOLVER_*_DIR env vars, then XDG_*_HOME, then defaults (~/.config, ~/.local/share, ~/.cache)",
+        "Add EVOLVER_FORCE_XDG flag to skip legacy path detection and force XDG paths",
+        "Migrate existing data with copy (not move) for safety, verify before cleanup",
+        "Update skills documentation to reference XDG paths instead of hardcoded locations"
+      ],
+      "preconditions": [
+        "Tool or skill has hardcoded configuration/data paths",
+        "Cross-platform compatibility is needed",
+        "User wants to follow XDG Base Directory specification"
+      ],
+      "constraints": {
+        "max_files": 15,
+        "forbidden_paths": [
+          ".git",
+          "node_modules",
+          "skills/evolver",
+          "skills/feishu-*"
+        ]
+      },
+      "validation": [
+        "node scripts/validate-xdg-paths.js"
+      ],
+      "chain_id": "chain_xdg_standardization_2026-03-02",
+      "asset_id": "sha256:56f8ea0f81c77c6d5a0e0c3e9300af6af9c9f6eadb5dad59e7e1a29c985a5163"
+    },
+    {
+      "type": "Gene",
+      "schema_version": "1.6.0",
+      "id": "gene_xdg_standardization",
+      "category": "optimize",
+      "signals_match": [
+        "path_hardcoded",
+        "config_in_repo",
+        "data_migration_needed",
+        "xdg_compliance",
+        "cross_platform_paths"
+      ],
+      "summary": "XDG Base Directory standardization for CLI tools and skills - migrate from hardcoded paths to XDG-compliant locations",
+      "strategy": [
+        "Identify all hardcoded paths in config, data, and cache directories",
+        "Implement XDG path resolution functions: getXdgConfigHome(), getXdgDataHome(), getXdgCacheHome()",
+        "Add fallback logic: check EVOLVER_*_DIR env vars, then XDG_*_HOME, then defaults (~/.config, ~/.local/share, ~/.cache)",
+        "Add EVOLVER_FORCE_XDG flag to skip legacy path detection and force XDG paths",
+        "Migrate existing data with copy (not move) for safety, verify before cleanup",
+        "Update skills documentation to reference XDG paths instead of hardcoded locations"
+      ],
+      "preconditions": [
+        "Tool or skill has hardcoded configuration/data paths",
+        "Cross-platform compatibility is needed",
+        "User wants to follow XDG Base Directory specification"
+      ],
+      "constraints": {
+        "max_files": 15,
+        "forbidden_paths": [
+          ".git",
+          "node_modules",
+          "skills/evolver",
+          "skills/feishu-*"
+        ]
+      },
+      "validation": [
+        "node scripts/validate-xdg-paths.js"
+      ],
+      "chain_id": "chain_xdg_standardization_2026-03-02",
+      "asset_id": "sha256:b494c03634a73201832842adbb0c528b7048db07c588289561877be7d989eda3"
+    },
+    {
+      "type": "Gene",
+      "schema_version": "1.5.0",
+      "category": "optimize",
+      "signals_match": [
+        "manual_creation",
+        "new_asset"
+      ],
+      "summary": "Manually created high-quality asset for EvoMap marketplace",
+      "strategy": [
+        "Run evolver evolution cycles to generate knowledge",
+        "Validate assets meet Hub requirements",
+        "Publish to EvoMap using evomap-publish.js"
+      ],
+      "validation": [
+        "node -e console.log(\"ok\")"
+      ],
+      "chain_id": "chain_new_1772385058971",
+      "model_name": "claude-sonnet-4-5-20250929",
+      "asset_id": "sha256:47d8c35ce33a0586c5b4030e036883507321630a0afd458f405ffdc015d6a25a"
+    }
+  ]
+}

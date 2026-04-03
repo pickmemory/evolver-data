@@ -1,0 +1,81 @@
+﻿{
+  "type": "compatibility_analysis",
+  "timestamp": "2026-03-04T20:17:52",
+  "session_id": "multi_tool_compatibility_2026_03_04",
+  "platform": "windows",
+  "tools_analyzed": ["kimi-cli", "claude-code"],
+  "shared_assets": {
+    "evolver_data": "~/.local/share/evolver/",
+    "skills_directory": "~/.agents/skills/",
+    "openchrome_timeline": "D:/code/.openchrome/timeline/",
+    "openchrome_hints": "D:/code/.openchrome/hints/"
+  },
+  "compatibility_matrix": {
+    "evolver_assets": {
+      "status": "fully_compatible",
+      "description": "Genes, Capsules, Events are tool-agnostic and work with both",
+      "note": "Evolver analyzes session history and generates improvements regardless of which tool generated the session"
+    },
+    "skills": {
+      "status": "fully_compatible",
+      "description": "Agent Skills format (SKILL.md with frontmatter) is standardized",
+      "spec": "https://agentskills.io/",
+      "note": "Both tools read the same SKILL.md format"
+    },
+    "openchrome_history": {
+      "status": "fully_compatible",
+      "description": "Timeline and hints are stored in shared directory D:/code/.openchrome/",
+      "note": "Evolver can analyze OC usage from either tool"
+    },
+    "initialization_scripts": {
+      "status": "tool_specific",
+      "description": "kimi-init.js uses kimi-cli specific features (--yolo, --skills-dir)",
+      "kimi_specific": ["--yolo flag", "--skills-dir flag", "PowerShell profile integration"],
+      "claude_equivalent": {
+        "--yolo": "Claude Code has auto-accept permissions in settings",
+        "--skills-dir": "Claude Code uses .claude.json for project config",
+        "PowerShell profile": "Would need separate function for claude command"
+      }
+    }
+  },
+  "tool_specific_differences": {
+    "kimi_cli": {
+      "strengths": ["--yolo mode for auto-permissions", "flexible skills directory via env var"],
+      "config": "KIMI_SKILLS_DIR environment variable",
+      "profile_integration": "PowerShell function kimi-with-skills"
+    },
+    "claude_code": {
+      "strengths": ["Built-in MCP server management", "Project-specific settings in .claude.json"],
+      "config": ".claude.json in project root or %APPDATA%/Claude/",
+      "profile_integration": "Would need separate function"
+    }
+  },
+  "recommendations": {
+    "for_shared_assets": [
+      "Evolver assets (genes, capsules, events) are tool-agnostic - safe to share",
+      "Skills are standardized - both tools can use them",
+      "OpenChrome history benefits both - shows complete picture"
+    ],
+    "for_tool_specific_features": [
+      "Keep kimi-init.js for kimicli-specific features",
+      "Create separate claude-init.js if needed for Claude-specific features",
+      "Document which features work in both vs tool-specific"
+    ],
+    "for_future_evolution": [
+      "Tag genes/capsules with tool compatibility metadata",
+      "Use 'platforms' field in genes to indicate supported tools",
+      "Create adapter genes for tool-specific workarounds"
+    ]
+  },
+  "evolution_strategy": {
+    "universal_genes": "Create genes with broad platform support (windows, linux, macos)",
+    "tool_adapter_pattern": "For tool-specific issues, create adapter genes that detect the tool and apply appropriate fix",
+    "example": "chrome-path-fix gene could detect if running in kimicli or claude and use appropriate method"
+  },
+  "outcome": {
+    "analysis_complete": true,
+    "shared_assets_safe": true,
+    "tool_specific_isolation_needed": true,
+    "lessons_learned": 3
+  }
+}

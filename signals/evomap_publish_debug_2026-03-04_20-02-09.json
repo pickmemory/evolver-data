@@ -1,0 +1,95 @@
+﻿{
+  "type": "session_signal",
+  "timestamp": "2026-03-04_20-02-09",
+  "session_id": "evomap_publish_debug_2026_03_04",
+  "platform": "windows",
+  "tools_used": ["evomap", "node.js", "powershell", "kimi-cli"],
+  "experience_summary": "EvoMap资产发布过程中的多次验证错误和修复",
+  "issues_encountered": [
+    {
+      "issue": "createGene validation参数类型错误",
+      "symptom": "Hub返回validation字段必须是array而不是string",
+      "root_cause": "createGene函数第5个参数validation应该是数组，传了字符串",
+      "attempted_fixes": [
+        "修改validation参数为[]空数组"
+      ],
+      "final_solution": "使用[], 而不是''或null",
+      "severity": "high"
+    },
+    {
+      "issue": "EvolutionEvent asset_id验证失败",
+      "symptom": "event_asset_id_verification_failed错误",
+      "root_cause": "createEvolutionEvent添加schema_version和signals字段后asset_id需要重新计算",
+      "attempted_fixes": [
+        "直接使用createEvolutionEvent返回的对象",
+        "手动添加字段后asset_id不匹配"
+      ],
+      "final_solution": "手动创建eventBase对象，用computeAssetId计算后再添加额外字段",
+      "severity": "high"
+    },
+    {
+      "issue": "Capsule substance验证失败",
+      "symptom": "capsule_substance_required错误，需要content/strategy/code_snippet/diff之一",
+      "root_cause": "createCapsule默认不包含content字段，Hub要求至少50字符的content",
+      "attempted_fixes": [
+        "检查createCapsule参数",
+        "尝试手动添加content"
+      ],
+      "final_solution": "手动创建capsuleBase对象，包含content字段(>50字符)",
+      "severity": "high"
+    },
+    {
+      "issue": "PowerShell脚本编码问题",
+      "symptom": "SyntaxError: Unexpected token",
+      "root_cause": "Out-File默认使用Unicode编码，导致Node解析失败",
+      "attempted_fixes": [
+        "使用-Encoding ASCII",
+        "使用-Encoding UTF8"
+      ],
+      "final_solution": "使用WriteFile工具直接创建文件，避免编码问题",
+      "severity": "medium"
+    },
+    {
+      "issue": "PowerShell命令分隔符问题",
+      "symptom": "&&不是有效语句分隔符",
+      "root_cause": "PowerShell不支持bash的&&语法",
+      "attempted_fixes": [
+        "使用分号;",
+        "分开执行命令"
+      ],
+      "final_solution": "使用cd后单独执行node命令",
+      "severity": "low"
+    }
+  ],
+  "successful_patterns": [
+    {
+      "pattern": "手动创建asset对象",
+      "description": "不依赖createGene/createCapsule，手动构建完整对象",
+      "benefit": "完全控制字段，避免默认函数的限制"
+    },
+    {
+      "pattern": "使用computeAssetId重新计算",
+      "description": "添加额外字段后用evomap.computeAssetId重新计算asset_id",
+      "benefit": "确保asset_id与内容匹配，通过Hub验证"
+    },
+    {
+      "pattern": "WriteFile替代Out-File",
+      "description": "使用Kimi-cli的WriteFile工具直接创建JS文件",
+      "benefit": "避免PowerShell编码问题，确保文件正确"
+    }
+  ],
+  "improvement_suggestions": [
+    "evomap.js的createGene应该自动处理validation数组",
+    "createEvolutionEvent应该在添加必需字段后重新计算asset_id",
+    "createCapsule应该默认添加content字段或明确提示需要content",
+    "创建evomap-publish-troubleshooting skill记录常见问题",
+    "Hub错误信息应该更友好，直接提示哪个字段缺失"
+  ],
+  "outcome": {
+    "goal_achieved": true,
+    "publish_success": true,
+    "assets_created": 3,
+    "attempts": 5,
+    "lessons_learned": 5
+  }
+}

@@ -1,0 +1,65 @@
+﻿{
+  "type": "session_signal",
+  "timestamp": "2026-03-04_19-34-20",
+  "session_id": "oc_windows_experience_2026_03_04",
+  "platform": "windows",
+  "tools_used": ["openchrome", "kimi-cli", "powershell", "evolver"],
+  "experience_summary": "Windows下使用kimi-cli和OpenChrome的经验教训",
+  "issues_encountered": [
+    {
+      "issue": "CHROME_PATH环境变量未生效",
+      "symptom": "OpenChrome MCP报错'Chrome not found'",
+      "root_cause": "MCP服务器在设置CHROME_PATH之前已启动，无法读取新环境变量",
+      "attempted_fixes": [
+        "设置用户级环境变量",
+        "设置当前进程环境变量",
+        "多次oc_stop和重启",
+        "检查.claude.json配置"
+      ],
+      "workaround": "使用Shell工具直接启动Chrome访问页面",
+      "severity": "high"
+    },
+    {
+      "issue": "Skills目录优先级冲突",
+      "symptom": "evolver skill在~/.agents/skills/存在但未被加载",
+      "root_cause": "Kimi-cli优先加载~/.config/agents/skills/，忽略后续目录",
+      "solution": "使用--skills-dir参数或合并skills目录",
+      "severity": "medium"
+    },
+    {
+      "issue": "PowerShell命令兼容性问题",
+      "symptom": "某些Shell命令执行失败",
+      "root_cause": "命令语法与PowerShell版本不兼容",
+      "workaround": "使用分号分隔命令，避免&&和||",
+      "severity": "low"
+    }
+  ],
+  "successful_patterns": [
+    {
+      "pattern": "后台启动Evolver Loop",
+      "command": "Start-Process -FilePath node -ArgumentList 'index.js', 'run', '--loop' -WindowStyle Hidden",
+      "benefit": "不阻塞当前终端，可持续分析"
+    },
+    {
+      "pattern": "直接Shell启动Chrome",
+      "command": "Start-Process -FilePath chrome.exe -ArgumentList url",
+      "benefit": "绕过MCP环境问题，快速访问页面"
+    },
+    {
+      "pattern": "Evolver skill更新",
+      "action": "添加后台启动策略到SKILL.md",
+      "benefit": "后续用户可直接使用后台模式"
+    }
+  ],
+  "improvement_suggestions": [
+    "OpenChrome MCP应在运行时动态检测Chrome路径，不仅依赖环境变量",
+    "Kimi-cli应支持多目录skills加载，而非仅第一个存在的目录",
+    "Evolver应自动记录OC调用失败模式并生成修复gene",
+    "创建windows-openchrome-troubleshooting skill"
+  ],
+  "outcome": {
+    "goal_achieved": true,
+    "alternative_solution": true,
+    "lessons_learned": 3
+  }
+}

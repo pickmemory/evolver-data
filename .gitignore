@@ -1,0 +1,27 @@
+# Symlink to source repo (managed separately)
+lib
+
+# Sensitive config
+config
+
+# Runtime state
+*.pid
+
+# Cache
+cache
+
+# Backup files
+*.bak
+
+# Non-core data
+assets/gep/candidates.jsonl
+assets/gep/failed_capsules.json
+memory/evolution/gep_prompt_*
+memory/evolution/evolution_solidify_state.json
+memory/evolution/evolution_state.json
+memory/evolution/personality_state.json
+memory/evolution/memory_graph_state.json
+
+# OS files
+.DS_Store
+Thumbs.db
